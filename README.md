@@ -16,7 +16,7 @@
    - Chrome：`chrome://extensions`
    - Edge：`edge://extensions`
 2. 开启右上角的 **开发者模式（Developer mode）**。
-3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择本目录：`D:\MoriOS\gemini-quota-hud`。
+3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择本仓库根目录（包含 `manifest.json` 的目录）。
 4. 刷新已打开的 `https://gemini.google.com/app/...` 页面，右下角即会出现用量悬浮条。
 
 ## 常见问题
