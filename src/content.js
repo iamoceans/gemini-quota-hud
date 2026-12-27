@@ -878,10 +878,13 @@
 
     const seg = document.createElement('div');
     seg.className = 'segmented';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', '展示口径切换');
 
     const remBtn = document.createElement('button');
     remBtn.type = 'button';
     remBtn.className = `seg-btn${isRemainingMode ? ' active' : ''}`;
+    remBtn.setAttribute('aria-pressed', String(isRemainingMode));
     remBtn.textContent = '看剩余 %';
     remBtn.addEventListener('click', () => updatePrefs({ displayMode: 'remaining' }));
     seg.appendChild(remBtn);
@@ -889,6 +892,7 @@
     const usedBtn = document.createElement('button');
     usedBtn.type = 'button';
     usedBtn.className = `seg-btn${!isRemainingMode ? ' active' : ''}`;
+    usedBtn.setAttribute('aria-pressed', String(!isRemainingMode));
     usedBtn.textContent = '看已用 %';
     usedBtn.addEventListener('click', () => updatePrefs({ displayMode: 'used' }));
     seg.appendChild(usedBtn);
@@ -943,7 +947,13 @@
     diag.className = 'diag';
     diag.open = prevDiagOpen;
     const summary = document.createElement('summary');
-    summary.textContent = '诊断与原始响应';
+    const summaryLabel = document.createElement('span');
+    summaryLabel.textContent = '诊断与原始响应';
+    summary.appendChild(summaryLabel);
+    const diagChevron = document.createElement('span');
+    diagChevron.className = 'diag-chevron';
+    diagChevron.appendChild(createSvg(CHEVRON_DOWN_PATH, 12));
+    summary.appendChild(diagChevron);
     diag.appendChild(summary);
 
     const diagBody = document.createElement('div');

@@ -84,6 +84,8 @@
     currentMode = mode === 'used' ? 'used' : 'remaining';
     modeRemaining.classList.toggle('active', currentMode === 'remaining');
     modeUsed.classList.toggle('active', currentMode === 'used');
+    modeRemaining.setAttribute('aria-pressed', String(currentMode === 'remaining'));
+    modeUsed.setAttribute('aria-pressed', String(currentMode === 'used'));
   }
 
   function sendToTab(msg, cb) {
@@ -124,6 +126,7 @@
       if (state.prefs.displayMode) applyModeButtons(state.prefs.displayMode);
     }
     renderBuckets(state.buckets || [], currentMode, state.errorMessage);
+    refreshBtn.classList.toggle('spinning', Boolean(state.loading));
     if (fallbackStatus) {
       statusText.textContent = fallbackStatus;
     } else if (state.loading) {
@@ -246,11 +249,14 @@
 
   refreshBtn.addEventListener('click', () => {
     if (activeTabId === null) {
+      refreshBtn.classList.remove('spinning');
       statusText.textContent = '请先切换到 Gemini 标签页';
       return;
     }
+    refreshBtn.classList.add('spinning');
     statusText.textContent = '正在刷新…';
     sendToTab({ type: 'TRIGGER_REFRESH' }, (resp) => {
+      refreshBtn.classList.remove('spinning');
       if (!resp) {
         statusText.textContent = '刷新失败：请刷新 Gemini 页面后重试';
         return;

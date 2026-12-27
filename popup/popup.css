@@ -128,13 +128,25 @@ h1 {
   color: var(--text-2);
   font-size: 14px;
   cursor: pointer;
-  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease), transform .12s var(--ease);
 }
 
 .btn-icon:hover {
   background: var(--fill);
   border-color: var(--sep-strong);
   color: var(--text);
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+.btn-icon.spinning svg {
+  animation: gqh-spin .8s linear infinite;
+}
+
+@keyframes gqh-spin {
+  to { transform: rotate(360deg); }
 }
 
 .buckets {
@@ -146,9 +158,9 @@ h1 {
 .card {
   background: var(--surface);
   border: 1px solid var(--sep);
-  border-radius: var(--r-md);
+  border-radius: 16px;
   box-shadow: var(--card-shadow);
-  padding: 11px 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -226,7 +238,7 @@ h1 {
 .empty-card {
   background: var(--surface);
   border: 1px solid var(--sep);
-  border-radius: var(--r-md);
+  border-radius: 16px;
   box-shadow: var(--card-shadow);
   padding: 12px;
   font-size: 12px;
@@ -237,9 +249,9 @@ h1 {
 .controls {
   background: var(--surface);
   border: 1px solid var(--sep);
-  border-radius: var(--r-md);
+  border-radius: 16px;
   box-shadow: var(--card-shadow);
-  padding: 11px 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -274,7 +286,7 @@ h1 {
   content: '';
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -291,11 +303,11 @@ h1 {
   transform: translateX(16px);
 }
 
-/* Concentric segmented control: 10px outer - 2px padding = 8px inner */
+/* Concentric segmented control: 8px outer - 2px padding = 6px inner */
 .segmented {
   display: inline-flex;
   background: var(--fill);
-  border-radius: var(--r-sm);
+  border-radius: 8px;
   padding: 2px;
 }
 
@@ -307,9 +319,13 @@ h1 {
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+}
+
+.seg-btn:active {
+  transform: scale(0.97);
 }
 
 .seg-btn.active {
@@ -329,7 +345,7 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: 6px 10px;
-  border-radius: var(--r-sm);
+  border-radius: 8px;
   border: 1px solid var(--sep);
   background: var(--fill);
   color: var(--text);
@@ -338,12 +354,16 @@ h1 {
   font-weight: 550;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color .18s var(--ease), border-color .18s var(--ease);
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), transform .12s var(--ease);
 }
 
 .btn:hover {
   background: var(--fill-hover);
   border-color: var(--sep-strong);
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
@@ -384,5 +404,15 @@ h1 {
   #visibleToggle,
   #visibleToggle::after {
     transition-duration: .01ms !important;
+  }
+
+  .btn:active,
+  .btn-icon:active,
+  .seg-btn:active {
+    transform: none !important;
+  }
+
+  .btn-icon.spinning svg {
+    animation-duration: 2.4s;
   }
 }

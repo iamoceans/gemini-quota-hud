@@ -108,7 +108,8 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px 6px 10px;
+  padding-block: 6px;
+  padding-inline: 10px 8px;
   background: var(--glass-bg);
   backdrop-filter: saturate(200%) blur(26px);
   -webkit-backdrop-filter: saturate(200%) blur(26px);
@@ -274,12 +275,16 @@ summary:focus-visible {
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  transition: background-color .18s var(--ease), color .18s var(--ease);
+  transition: background-color .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
 }
 
 .icon-btn:hover {
   background: var(--fill);
   color: var(--text);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
 }
 
 .icon-btn.spinning svg {
@@ -374,19 +379,43 @@ summary:focus-visible {
 }
 
 .panel-body {
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-height: min(460px, calc(100vh - 140px));
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sep-strong) transparent;
 }
 
-/* Concentric cards inside panel (12px radius) */
+.panel-body::-webkit-scrollbar,
+.diag-pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track,
+.diag-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.diag-pre::-webkit-scrollbar-thumb {
+  background: var(--sep-strong);
+  border-radius: var(--r-pill);
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover,
+.diag-pre::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}
+
+/* Concentric cards inside 20px panel with 10px padding = 10px inner radius */
 .bucket-card {
   background: var(--card-bg);
   border: 1px solid var(--sep);
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   padding: 11px 12px;
   display: flex;
   flex-direction: column;
@@ -483,7 +512,7 @@ summary:focus-visible {
 .notice-card {
   background: var(--blue-soft);
   border: 1px solid var(--sep);
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -523,12 +552,16 @@ summary:focus-visible {
   font-weight: 550;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color .18s var(--ease), border-color .18s var(--ease), opacity .18s var(--ease);
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), opacity .18s var(--ease), transform .12s var(--ease);
 }
 
 .btn:hover {
   background: var(--fill);
   border-color: var(--sep-strong);
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
@@ -551,7 +584,7 @@ summary:focus-visible {
   padding: 8px 12px;
   background: var(--card-bg);
   border: 1px solid var(--sep);
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   font-size: 12px;
   color: var(--text-2);
 }
@@ -592,7 +625,11 @@ summary:focus-visible {
   padding: 4px 9px;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+}
+
+.seg-btn:active {
+  transform: scale(0.97);
 }
 
 .seg-btn.active {
@@ -616,11 +653,15 @@ summary:focus-visible {
   padding: 5px 9px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease), transform .12s var(--ease);
 }
 
 .interval-trigger:hover {
   background: var(--fill-hover);
+}
+
+.interval-trigger:active {
+  transform: scale(0.97);
 }
 
 .interval-trigger[aria-expanded='true'] {
@@ -729,12 +770,31 @@ details.diag summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: 6px;
-  padding: 2px 0;
+  border-radius: 8px;
+  padding: 4px 6px;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+
+details.diag summary:hover {
+  background: var(--fill);
+  color: var(--text);
 }
 
 details.diag summary::-webkit-details-marker {
   display: none;
+}
+
+.diag-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  transition: transform .18s var(--ease), color .18s var(--ease);
+}
+
+details.diag[open] .diag-chevron {
+  transform: rotate(180deg);
+  color: var(--text-2);
 }
 
 .diag-body {
@@ -767,6 +827,8 @@ details.diag summary::-webkit-details-marker {
   white-space: pre-wrap;
   word-break: break-all;
   user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sep-strong) transparent;
 }
 
 .panel-footer {
@@ -801,8 +863,17 @@ details.diag summary::-webkit-details-marker {
   .seg-btn,
   .interval-trigger,
   .interval-trigger-chevron,
-  .interval-option {
+  .interval-option,
+  details.diag summary,
+  .diag-chevron {
     transition-duration: .01ms !important;
+  }
+
+  .btn:active,
+  .icon-btn:active,
+  .seg-btn:active,
+  .interval-trigger:active {
+    transform: none !important;
   }
 
   .panel.open,
