@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Gemini Quota HUD</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="title-group">
+        <h1>Gemini Quota HUD</h1>
+        <span id="accountBadge" class="badge" style="display:none"></span>
+      </div>
+      <button id="refreshBtn" type="button" class="btn-icon" title="立即刷新" aria-label="立即刷新">↻</button>
+    </header>
+
+    <section id="bucketsContainer" class="buckets" aria-label="配额详情"></section>
+
+    <section class="controls" aria-label="悬浮条设置">
+      <label class="toggle-row">
+        <span>在 Gemini 页面显示悬浮条</span>
+        <input id="visibleToggle" type="checkbox" checked>
+      </label>
+
+      <div class="mode-row">
+        <span>展示口径</span>
+        <div class="segmented" role="group" aria-label="展示口径切换">
+          <button id="modeRemaining" type="button" class="seg-btn active">剩余 %</button>
+          <button id="modeUsed" type="button" class="seg-btn">已用 %</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="resetPosBtn" type="button" class="btn">重置悬浮位置</button>
+        <a id="openUsageLink" class="btn btn-primary" href="https://gemini.google.com/usage" target="_blank" rel="noopener noreferrer">官方用量页 ↗</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="statusText">准备就绪</span>
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">打开 Gemini</a>
+    </footer>
+  </main>
+
+  <script src="../src/parser.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
