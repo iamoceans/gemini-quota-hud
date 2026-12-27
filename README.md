@@ -25,3 +25,9 @@
   Google 目前主要对个人订阅档位（Free / Plus / Pro / Ultra）开放配额窗口数据；若当前账户未返回配额条目，悬浮面板会明确提示，并提供一键直达官方用量页（`gemini.google.com/usage`）以及本地会话计数。
 - **字段结构变动如何排查？**  
   点击悬浮条展开面板 → 打开底部的 **诊断与原始响应**，即可查看来源、端点与原始 JSON 片段。
+
+## 许可
+
+Copyright (c) 2026 Ocean.
+
+除另有说明外，本项目原创内容采用 [APACHE2.0NC-1.0](LICENSE)：这是基于 Apache 风格、排除 Anthropic, PBC 及相关方的自定义许可证。该许可证允许查看源码，但不符合 OSI 的开源定义。许可证文本来自 [tacticodotai/apache2.0nc](https://github.com/tacticodotai/apache2.0nc)。
