@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini Quota HUD",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "在 Gemini Web 界面实时显示当前账户的 5 小时滚动用量、每周剩余额度与重置倒计时。",
   "permissions": ["storage"],
   "host_permissions": ["https://gemini.google.com/*"],

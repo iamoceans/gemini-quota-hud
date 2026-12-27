@@ -1,42 +1,58 @@
+/* Apple HIG Layout & System Blue tokens for extension popup. */
 :root {
-  --font-sans: 'MiSans', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  --bg: #f7f7f5;
+  --bg: #ffffff;
+  --bg-alt: #f5f5f7;
   --surface: #ffffff;
-  --surface-hover: #efefec;
-  --text: #1f2328;
-  --text-muted: #666b73;
-  --border: rgba(55, 53, 47, 0.12);
-  --accent-strong: #b45309;
-  --accent-soft: rgba(217, 119, 6, 0.12);
+  --surface-elevated: #fbfbfd;
+  --fill: rgba(118, 118, 128, .12);
+  --fill-hover: rgba(118, 118, 128, .18);
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #86868b;
+  --sep: rgba(0, 0, 0, .08);
+  --sep-strong: rgba(0, 0, 0, .14);
 
-  --good: #15803d;
-  --good-bar: #22a06b;
-  --warn: #c26d0a;
-  --warn-bar: #e68a1e;
-  --danger: #c63838;
-  --danger-bar: #dc4c4c;
-  --neutral-bar: #9aa0a6;
+  --blue: #0071e3;
+  --blue-hover: #0077ed;
+  --blue-soft: rgba(0, 113, 227, .10);
+  --green: #248a3d;
+  --orange: #c95800;
+  --red: #d70015;
+  --neutral-bar: #86868b;
+
+  --card-shadow: 0 1px 4px rgba(0, 0, 0, .04), 0 6px 18px rgba(0, 0, 0, .04);
+  --r-md: 14px;
+  --r-sm: 10px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1f22;
-    --surface: #26282c;
-    --surface-hover: #31343a;
-    --text: #eceef1;
-    --text-muted: #9da3ae;
-    --border: rgba(255, 255, 255, 0.11);
-    --accent-strong: #fbbf24;
-    --accent-soft: rgba(245, 158, 11, 0.16);
+    --bg: #000000;
+    --bg-alt: #0f0f12;
+    --surface: #1c1c1e;
+    --surface-elevated: #242426;
+    --fill: rgba(120, 120, 128, .28);
+    --fill-hover: rgba(120, 120, 128, .38);
+    --text: #f5f5f7;
+    --text-2: #a1a1a6;
+    --text-3: #8e8e93;
+    --sep: rgba(255, 255, 255, .10);
+    --sep-strong: rgba(255, 255, 255, .18);
 
-    --good: #4ade80;
-    --good-bar: #34d399;
-    --warn: #fbbf24;
-    --warn-bar: #f59e0b;
-    --danger: #f87171;
-    --danger-bar: #ef4444;
+    --blue: #2997ff;
+    --blue-hover: #47a6ff;
+    --blue-soft: rgba(41, 151, 255, .16);
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --neutral-bar: #8e8e93;
+
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, .35);
   }
 }
 
@@ -44,13 +60,20 @@
   box-sizing: border-box;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
-  width: 330px;
+  width: 332px;
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
-  background: var(--bg);
+  background: var(--bg-alt);
   color: var(--text);
 }
 
@@ -66,44 +89,52 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-inline: 2px;
 }
 
 .title-group {
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
 }
 
 h1 {
   margin: 0;
   font-size: 14px;
-  font-weight: 730;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .badge {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--text-2);
 }
 
 .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sep);
   background: var(--surface);
-  color: var(--text);
+  color: var(--text-2);
   font-size: 14px;
   cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
 }
 
 .btn-icon:hover {
-  background: var(--surface-hover);
+  background: var(--fill);
+  border-color: var(--sep-strong);
+  color: var(--text);
 }
 
 .buckets {
@@ -114,9 +145,10 @@ h1 {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border: 1px solid var(--sep);
+  border-radius: var(--r-md);
+  box-shadow: var(--card-shadow);
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -131,71 +163,83 @@ h1 {
 }
 
 .card-title {
-  font-weight: 650;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .card-cd {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-2);
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
 }
 
 .card-nums {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .card-big {
   font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 750;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  direction: ltr;
+  unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
 }
 
-.card-big[data-tone='good'] { color: var(--good); }
-.card-big[data-tone='warn'] { color: var(--warn); }
-.card-big[data-tone='danger'] { color: var(--danger); }
+.card-big[data-tone='good'] { color: var(--green); }
+.card-big[data-tone='warn'] { color: var(--orange); }
+.card-big[data-tone='danger'] { color: var(--red); }
 
 .card-sub {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .track {
   width: 100%;
   height: 6px;
-  border-radius: 999px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--fill);
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--neutral-bar);
+  transition: width .3s var(--ease);
 }
 
-.fill[data-tone='good'] { background: var(--good-bar); }
-.fill[data-tone='warn'] { background: var(--warn-bar); }
-.fill[data-tone='danger'] { background: var(--danger-bar); }
+.fill[data-tone='good'] { background: var(--green); }
+.fill[data-tone='warn'] { background: var(--orange); }
+.fill[data-tone='danger'] { background: var(--red); }
 
 .empty-card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--sep);
+  border-radius: var(--r-md);
+  box-shadow: var(--card-shadow);
   padding: 12px;
   font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.55;
+  color: var(--text-2);
+  line-height: 1.5;
 }
 
 .controls {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border: 1px solid var(--sep);
+  border-radius: var(--r-md);
+  box-shadow: var(--card-shadow);
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -208,31 +252,70 @@ h1 {
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
+  color: var(--text);
 }
 
+/* Apple-style toggle switch preserving native checkbox semantics */
+#visibleToggle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-hover);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color .22s var(--ease);
+}
+
+#visibleToggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .24);
+  transition: transform .22s var(--ease);
+}
+
+#visibleToggle:checked {
+  background: var(--green);
+}
+
+#visibleToggle:checked::after {
+  transform: translateX(16px);
+}
+
+/* Concentric segmented control: 10px outer - 2px padding = 8px inner */
 .segmented {
   display: inline-flex;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--fill);
+  border-radius: var(--r-sm);
   padding: 2px;
 }
 
 .seg-btn {
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-2);
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
 }
 
 .seg-btn.active {
   background: var(--surface);
   color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
 }
 
 .action-row {
@@ -245,26 +328,33 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--sep);
+  background: var(--fill);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 550;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color .18s var(--ease), border-color .18s var(--ease);
 }
 
 .btn:hover {
-  background: var(--surface-hover);
+  background: var(--fill-hover);
+  border-color: var(--sep-strong);
 }
 
 .btn-primary {
-  background: var(--accent-soft);
-  border-color: rgba(217, 119, 6, 0.28);
-  color: var(--accent-strong);
+  background: var(--blue);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--blue-hover);
+  border-color: transparent;
 }
 
 .footer {
@@ -272,16 +362,27 @@ h1 {
   align-items: center;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--text-muted);
-  padding: 0 2px;
+  color: var(--text-2);
+  padding-inline: 2px;
 }
 
 .footer a {
-  color: var(--accent-strong);
+  color: var(--blue);
   text-decoration: none;
   font-weight: 600;
 }
 
 .footer a:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-icon,
+  .fill,
+  .seg-btn,
+  .btn,
+  #visibleToggle,
+  #visibleToggle::after {
+    transition-duration: .01ms !important;
+  }
 }

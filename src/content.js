@@ -21,6 +21,13 @@
     position: null // { left, top } in px when user drags; null means default bottom-right.
   };
 
+  const REFRESH_INTERVAL_OPTIONS = [
+    { value: 0, label: '仅手动/对话后刷新' },
+    { value: 60, label: '每 1 分钟刷新' },
+    { value: 180, label: '每 3 分钟刷新' },
+    { value: 300, label: '每 5 分钟刷新' }
+  ];
+
   const state = {
     prefs: Object.assign({}, DEFAULT_PREFS),
     accountKey: parser.getAccountKey(window.location.pathname),
@@ -36,6 +43,7 @@
     errorCode: null,
     errorMessage: '',
     panelOpen: false,
+    intervalMenuOpen: false,
     sessionPrompts: 0
   };
 
@@ -181,6 +189,12 @@
   panel.setAttribute('aria-label', 'Gemini 账户剩余用量详情');
   anchor.appendChild(panel);
 
+  const intervalMenu = document.createElement('div');
+  intervalMenu.className = 'interval-menu';
+  intervalMenu.setAttribute('role', 'listbox');
+  intervalMenu.setAttribute('aria-label', '自动刷新频率');
+  anchor.appendChild(intervalMenu);
+
   const pill = document.createElement('div');
   pill.className = 'pill';
   pill.setAttribute('role', 'region');
@@ -226,6 +240,130 @@
 
   const REFRESH_PATH = 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6';
   const CLOSE_PATH = 'M18 6 6 18M6 6l12 12';
+  const CHEVRON_DOWN_PATH = 'M6 9l6 6 6-6';
+  const CHECK_PATH = 'M20 6 9 17l-5-5';
+
+  function getIntervalLabel(value) {
+    const found = REFRESH_INTERVAL_OPTIONS.find((opt) => opt.value === value);
+    return found ? found.label : REFRESH_INTERVAL_OPTIONS[0].label;
+  }
+
+  function closeIntervalMenu(restoreFocus) {
+    if (!state.intervalMenuOpen) return;
+    state.intervalMenuOpen = false;
+    intervalMenu.classList.remove('open');
+    const triggerEl = panel.querySelector('.interval-trigger');
+    if (triggerEl) {
+      triggerEl.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && typeof triggerEl.focus === 'function') {
+        triggerEl.focus();
+      }
+    }
+  }
+
+  function positionIntervalMenu() {
+    if (!state.intervalMenuOpen || !state.panelOpen || !state.prefs.visible) return;
+    const triggerEl = panel.querySelector('.interval-trigger');
+    if (!triggerEl) return;
+    const MARGIN = 12;
+    const GAP = 6;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const tRect = triggerEl.getBoundingClientRect();
+    const mRect = intervalMenu.getBoundingClientRect();
+    const menuW = mRect.width || 164;
+    const menuH = mRect.height || 148;
+
+    const spaceBelow = vh - tRect.bottom - MARGIN;
+    const spaceAbove = tRect.top - MARGIN;
+    let top;
+    if (spaceBelow >= menuH + GAP || spaceBelow >= spaceAbove) {
+      top = tRect.bottom + GAP;
+    } else {
+      top = tRect.top - GAP - menuH;
+    }
+    top = Math.min(Math.max(MARGIN, top), Math.max(MARGIN, vh - menuH - MARGIN));
+
+    // Align menu right edge with trigger right edge and clamp inside viewport.
+    let left = tRect.right - menuW;
+    left = Math.min(Math.max(MARGIN, left), Math.max(MARGIN, vw - menuW - MARGIN));
+
+    intervalMenu.style.left = `${Math.round(left)}px`;
+    intervalMenu.style.top = `${Math.round(top)}px`;
+  }
+
+  function selectInterval(value) {
+    closeIntervalMenu(true);
+    updatePrefs({ refreshIntervalSec: value });
+    scheduleAutoRefresh();
+  }
+
+  function focusSelectedIntervalOption() {
+    const selected =
+      intervalMenu.querySelector('.interval-option[aria-selected="true"]') ||
+      intervalMenu.querySelector('.interval-option');
+    if (selected && typeof selected.focus === 'function') {
+      selected.focus();
+    }
+  }
+
+  function renderIntervalMenu() {
+    intervalMenu.classList.toggle('open', state.intervalMenuOpen && state.panelOpen && state.prefs.visible);
+    if (!state.intervalMenuOpen) return;
+
+    intervalMenu.textContent = '';
+    REFRESH_INTERVAL_OPTIONS.forEach((opt) => {
+      const isSelected = state.prefs.refreshIntervalSec === opt.value;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'interval-option';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(isSelected));
+      item.setAttribute('data-value', String(opt.value));
+
+      const label = document.createElement('span');
+      label.textContent = opt.label;
+      item.appendChild(label);
+
+      const checkWrap = document.createElement('span');
+      checkWrap.className = 'interval-check';
+      if (isSelected) {
+        checkWrap.appendChild(createSvg(CHECK_PATH, 13));
+      }
+      item.appendChild(checkWrap);
+
+      item.addEventListener('click', () => selectInterval(opt.value));
+      intervalMenu.appendChild(item);
+    });
+  }
+
+  intervalMenu.addEventListener('keydown', (e) => {
+    if (!state.intervalMenuOpen) return;
+    const items = Array.from(intervalMenu.querySelectorAll('.interval-option'));
+    if (!items.length) return;
+    const idx = items.indexOf(shadow.activeElement);
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const target = idx >= 0 ? items[idx] : items[0];
+      const val = Number(target.getAttribute('data-value')) || 0;
+      selectInterval(val);
+    } else if (e.key === 'Tab') {
+      closeIntervalMenu(false);
+    }
+  });
 
   function readOpaqueBgLuminance(el) {
     if (!el) return null;
@@ -378,6 +516,7 @@
       // Pointer clicks are toggled in pointerup after distinguishing drag from click.
       if (e.detail === 0) {
         state.panelOpen = !state.panelOpen;
+        if (!state.panelOpen) closeIntervalMenu(false);
         renderAll();
       }
     });
@@ -510,6 +649,7 @@
   function renderPanel() {
     panel.classList.toggle('open', state.panelOpen);
     if (!state.panelOpen) {
+      closeIntervalMenu(false);
       lastPanelSignature = '';
       return;
     }
@@ -572,6 +712,7 @@
     closeBtn.setAttribute('aria-label', '收起面板');
     closeBtn.appendChild(createSvg(CLOSE_PATH, 14));
     closeBtn.addEventListener('click', () => {
+      closeIntervalMenu(false);
       state.panelOpen = false;
       renderAll();
     });
@@ -582,6 +723,9 @@
     // Body
     const body = document.createElement('div');
     body.className = 'panel-body';
+    body.addEventListener('scroll', () => {
+      if (state.intervalMenuOpen) closeIntervalMenu(false);
+    }, { passive: true });
 
     const isRemainingMode = state.prefs.displayMode !== 'used';
 
@@ -750,26 +894,48 @@
     seg.appendChild(usedBtn);
     controls.appendChild(seg);
 
-    const select = document.createElement('select');
-    select.className = 'interval-select';
-    select.setAttribute('aria-label', '自动刷新频率');
-    [
-      { value: 0, label: '仅手动/对话后刷新' },
-      { value: 60, label: '每 1 分钟刷新' },
-      { value: 180, label: '每 3 分钟刷新' },
-      { value: 300, label: '每 5 分钟刷新' }
-    ].forEach((opt) => {
-      const el = document.createElement('option');
-      el.value = String(opt.value);
-      el.textContent = opt.label;
-      if (state.prefs.refreshIntervalSec === opt.value) el.selected = true;
-      select.appendChild(el);
+    const intervalTrigger = document.createElement('button');
+    intervalTrigger.type = 'button';
+    intervalTrigger.className = 'interval-trigger';
+    intervalTrigger.setAttribute('aria-haspopup', 'listbox');
+    intervalTrigger.setAttribute('aria-expanded', String(state.intervalMenuOpen));
+    intervalTrigger.setAttribute('aria-label', '自动刷新频率');
+
+    const intervalLabel = document.createElement('span');
+    intervalLabel.className = 'interval-trigger-label';
+    intervalLabel.textContent = getIntervalLabel(state.prefs.refreshIntervalSec);
+    intervalTrigger.appendChild(intervalLabel);
+
+    const intervalChevron = document.createElement('span');
+    intervalChevron.className = 'interval-trigger-chevron';
+    intervalChevron.appendChild(createSvg(CHEVRON_DOWN_PATH, 12));
+    intervalTrigger.appendChild(intervalChevron);
+
+    function openIntervalMenu(focusOption) {
+      state.intervalMenuOpen = true;
+      intervalTrigger.setAttribute('aria-expanded', 'true');
+      renderIntervalMenu();
+      positionIntervalMenu();
+      requestAnimationFrame(() => {
+        positionIntervalMenu();
+        if (focusOption) focusSelectedIntervalOption();
+      });
+    }
+
+    intervalTrigger.addEventListener('click', (e) => {
+      if (state.intervalMenuOpen) {
+        closeIntervalMenu(false);
+      } else {
+        openIntervalMenu(e.detail === 0);
+      }
     });
-    select.addEventListener('change', () => {
-      updatePrefs({ refreshIntervalSec: Number(select.value) || 0 });
-      scheduleAutoRefresh();
+    intervalTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        openIntervalMenu(true);
+      }
     });
-    controls.appendChild(select);
+    controls.appendChild(intervalTrigger);
     body.appendChild(controls);
 
     // Diagnostics disclosure
@@ -875,6 +1041,13 @@
     if (state.panelOpen) {
       positionPanel();
       requestAnimationFrame(positionPanel);
+      if (state.intervalMenuOpen) {
+        renderIntervalMenu();
+        positionIntervalMenu();
+        requestAnimationFrame(positionIntervalMenu);
+      }
+    } else {
+      closeIntervalMenu(false);
     }
   }
 
@@ -1242,6 +1415,7 @@
     if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
 
     dragState.moved = true;
+    closeIntervalMenu(false);
     pill.classList.add('dragging');
     const nextPos = clampPosition({
       left: dragState.originLeft + dx,
@@ -1265,6 +1439,7 @@
       persistPrefs();
     } else {
       state.panelOpen = !state.panelOpen;
+      if (!state.panelOpen) closeIntervalMenu(false);
       renderAll();
     }
   });
@@ -1277,9 +1452,15 @@
     if (wasMoved) persistPrefs();
   });
 
-  // Close panel on Escape and restore focus to the pill trigger.
+  // Close interval menu first on Escape, otherwise close panel and restore trigger focus.
   document.addEventListener('keydown', (e) => {
-    if (state.panelOpen && e.key === 'Escape') {
+    if (e.key !== 'Escape') return;
+    if (state.intervalMenuOpen) {
+      e.stopPropagation();
+      closeIntervalMenu(true);
+      return;
+    }
+    if (state.panelOpen) {
       state.panelOpen = false;
       renderAll();
       const triggerEl = pill.querySelector('.pill-trigger');
@@ -1289,18 +1470,29 @@
     }
   });
 
-  // Close panel when clicking outside the HUD.
+  // Close menu or panel when clicking outside.
   document.addEventListener('mousedown', (e) => {
-    if (!state.panelOpen) return;
+    if (!state.panelOpen && !state.intervalMenuOpen) return;
     const path = e.composedPath ? e.composedPath() : [];
     if (!path.includes(host)) {
+      closeIntervalMenu(false);
       state.panelOpen = false;
       renderAll();
+      return;
+    }
+    if (state.intervalMenuOpen) {
+      const triggerEl = panel.querySelector('.interval-trigger');
+      const insideMenu = path.includes(intervalMenu);
+      const insideTrigger = triggerEl ? path.includes(triggerEl) : false;
+      if (!insideMenu && !insideTrigger) {
+        closeIntervalMenu(false);
+      }
     }
   });
 
   window.addEventListener('resize', () => {
     applyAnchorPosition();
+    if (state.intervalMenuOpen) positionIntervalMenu();
   }, { passive: true });
 
   // Sync theme changes from Gemini DOM or OS.
